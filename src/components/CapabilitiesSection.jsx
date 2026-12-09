@@ -186,9 +186,12 @@ function ServiceCarousel({ services, children }) {
       const activeSticky = isDesktop ? sticky : viewport;
       const maxShift = Math.max(0, track.scrollWidth - viewport.clientWidth);
       const stickyHeight = activeSticky.offsetHeight;
+      const statsEl = sticky.firstElementChild;
       const offsetWithinRunway = isDesktop
         ? 0
-        : Math.max(0, sticky.offsetHeight - viewport.offsetHeight);
+        : statsEl
+          ? statsEl.offsetHeight
+          : 0;
       const stickyTop =
         parseFloat(window.getComputedStyle(activeSticky).top) || 88;
       const runwayHeight = offsetWithinRunway + stickyHeight + maxShift;
