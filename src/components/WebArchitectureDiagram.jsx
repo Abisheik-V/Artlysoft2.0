@@ -756,7 +756,12 @@ export default function WebArchitectureDiagram({
                 >
                     <div className="artly-warch-diagram">
                         {/* STAGE 1: Cloud / Distribution Targets */}
-                        <div className="artly-warch-cloud">
+                        <div
+                            className="artly-warch-cloud"
+                            data-aos="fade-right"
+                            data-aos-anchor={`#${sectionId}`}
+                            data-aos-delay="100"
+                        >
                             <div className="artly-warch-cloud-logos">
                                 {cloudBadges.map((badge) => {
                                     const BadgeIcon = badge.Icon || WebIcons[badge.icon];
@@ -803,7 +808,12 @@ export default function WebArchitectureDiagram({
                         </div>
 
                         {/* STAGE 2: Tech Layers Hub */}
-                        <div className="artly-warch-layers-wrap">
+                        <div
+                            className="artly-warch-layers-wrap"
+                            data-aos="zoom-in"
+                            data-aos-anchor={`#${sectionId}`}
+                            data-aos-delay="180"
+                        >
                             <div className="artly-warch-layers-box">
                                 <div className="artly-warch-header-pill">{boxHeader}</div>
 
@@ -870,7 +880,12 @@ export default function WebArchitectureDiagram({
                         </div>
 
                         {/* STAGE 3: Artlysoft Core Hub */}
-                        <div className="artly-warch-core">
+                        <div
+                            className="artly-warch-core"
+                            data-aos="zoom-in"
+                            data-aos-anchor={`#${sectionId}`}
+                            data-aos-delay="260"
+                        >
                             <div className="artly-warch-core-label">
                                 {coreLabelLines[0]}
                                 <br />
@@ -916,7 +931,12 @@ export default function WebArchitectureDiagram({
                         </div>
 
                         {/* STAGE 4: Result Pill + Branching Outcomes */}
-                        <div className="artly-warch-results">
+                        <div
+                            className="artly-warch-results"
+                            data-aos="fade-left"
+                            data-aos-anchor={`#${sectionId}`}
+                            data-aos-delay="320"
+                        >
                             <div className="artly-warch-pill artly-warch-pill-right">
                                 <span>
                                     {rightPillLines[0]}

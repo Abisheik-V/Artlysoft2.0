@@ -400,6 +400,7 @@ export function ShaderBackground({ className = "" }) {
     let visible = document.visibilityState === "visible";
     let inView = true;
     let preloading = document.documentElement.classList.contains("is-preloading");
+    let covered = document.documentElement.classList.contains("is-shader-covered");
     let disposed = false;
     const start = performance.now();
     const prefersReducedMotion = window.matchMedia(
@@ -428,7 +429,7 @@ export function ShaderBackground({ className = "" }) {
     resizeCanvas();
 
     function requestRender() {
-      if (!disposed && visible && inView && !preloading && raf === 0) {
+      if (!disposed && visible && inView && !preloading && !covered && raf === 0) {
         raf = requestAnimationFrame(render);
       }
     }
@@ -519,10 +520,22 @@ export function ShaderBackground({ className = "" }) {
         once: true,
       });
     }
+    const onShaderCoverage = (e) => {
+      const nextCovered = Boolean(e?.detail?.covered);
+      if (nextCovered === covered) return;
+      covered = nextCovered;
+      if (!covered) requestRender();
+      else if (raf !== 0) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        lastNow = null;
+      }
+    };
+    window.addEventListener("artly:shader-coverage", onShaderCoverage);
 
     function render(now) {
       raf = 0;
-      if (disposed || !visible || !inView || preloading) return;
+      if (disposed || !visible || !inView || preloading || covered) return;
       const dt = lastNow === null ? 0 : Math.min((now - lastNow) / 1000, 0.1);
       lastNow = now;
       const follow = 1 - Math.exp(-12 * dt);
@@ -570,6 +583,7 @@ export function ShaderBackground({ className = "" }) {
       intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("artly:preloader-reveal", onPreloaderReveal);
+      window.removeEventListener("artly:shader-coverage", onShaderCoverage);
       window.removeEventListener("resize", updateLayout);
       if (UNIFORMS.cursorEnabled) {
         window.removeEventListener("pointermove", onPointerMove);

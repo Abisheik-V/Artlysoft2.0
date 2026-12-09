@@ -447,6 +447,24 @@ export default function Ai() {
                 backgroundImage: officeImage2,
                 metrics: AI_BENCHMARKS,
             }}
+            ctaSection={{
+                headingId: "ai-cta-heading",
+                title: "Integrate with frontier AI models",
+                subtitle:
+                    "Connect enterprise knowledge bases, vector pipelines, foundation LLMs, and safety guardrails into one workflow.",
+                ctaLabel: "Get Started",
+                ctaHref: "/contact/enquiry",
+                outerTools: [
+                    { id: "openai", name: "OpenAI" },
+                    { id: "anthropic", name: "Anthropic" },
+                    { id: "gemini", name: "Gemini" },
+                ],
+                innerTools: [
+                    { id: "pytorch", name: "PyTorch" },
+                    { id: "langchain", name: "LangChain" },
+                    { id: "huggingface", name: "Hugging Face" },
+                ],
+            }}
         />
     );
 }

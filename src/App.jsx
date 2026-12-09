@@ -158,7 +158,9 @@ function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
-          <CtaSection key={`cta-${pathname}`} />
+          {!pathname.startsWith("/services/") && (
+            <CtaSection key={`cta-${pathname}`} />
+          )}
         </div>
       </div>
       <Footer key={`footer-${pathname}`} />

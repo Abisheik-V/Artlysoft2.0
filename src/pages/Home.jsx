@@ -1,9 +1,10 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { HoverEffect } from "../components/HoverEffect";
 import CapabilitiesSection from "../components/CapabilitiesSection";
 import ColorFillCard from "../components/ColorFillCard";
 import OrbitHero from "../components/OrbitHero";
+import StickyStackSection from "../components/StickyStackSection";
 import officeImage1 from "../assets/images/Office/office image 1.jpg";
 
 const TestimonialGlobe = lazy(() => import("../components/TestimonialGlobe"));
@@ -211,37 +212,99 @@ const SERVICES = [
 ];
 
 export default function Home() {
+    const stackRef = useRef(null);
+    const [heroCovered, setHeroCovered] = useState(false);
+
+    useEffect(() => {
+        const article = stackRef.current;
+        if (!article) return;
+
+        let rafId = 0;
+        let lastShaderCovered = false;
+
+        const updateCoverage = () => {
+            rafId = 0;
+            const capLayer = article.querySelector(".is-capabilities");
+            const servicesLayer = article.querySelector(".is-services");
+            if (!capLayer || !servicesLayer) return;
+
+            const capRect = capLayer.getBoundingClientRect();
+            const servicesRect = servicesLayer.getBoundingClientRect();
+            const nextHeroCovered = capRect.top <= 4;
+            setHeroCovered((prev) => (prev === nextHeroCovered ? prev : nextHeroCovered));
+
+            const nextShaderCovered =
+                capRect.top <= 4 && servicesRect.bottom >= window.innerHeight - 4;
+            if (nextShaderCovered !== lastShaderCovered) {
+                lastShaderCovered = nextShaderCovered;
+                document.documentElement.classList.toggle("is-shader-covered", nextShaderCovered);
+                window.dispatchEvent(
+                    new CustomEvent("artly:shader-coverage", {
+                        detail: { covered: nextShaderCovered },
+                    })
+                );
+            }
+        };
+
+        const onScroll = () => {
+            if (rafId === 0) rafId = requestAnimationFrame(updateCoverage);
+        };
+
+        updateCoverage();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll, { passive: true });
+
+        return () => {
+            cancelAnimationFrame(rafId);
+            window.removeEventListener("scroll", onScroll);
+            window.removeEventListener("resize", onScroll);
+            document.documentElement.classList.remove("is-shader-covered");
+            window.dispatchEvent(
+                new CustomEvent("artly:shader-coverage", { detail: { covered: false } })
+            );
+        };
+    }, []);
+
     return (
         <main className="artly-home-main">
-            <OrbitHero
-                eyebrow="Artlysoft Private Limited"
-                headlineLead="Building Digital Solutions."
-                headlineAccent="Empowering Business Growth."
-                body="Artlysoft Private Limited is a technology-driven company delivering innovative software development, AI solutions, cloud engineering and IT consulting services to help businesses transform and scale."
-                primaryCta={{ label: "Explore Our Services", href: "/services/web" }}
-                secondaryCta={{ label: "Talk to Our Experts", href: "/contact/enquiry" }}
-            />
+            <article ref={stackRef} className="artly-home-sticky-article">
+                <StickyStackSection className="is-hero">
+                    <OrbitHero
+                        eyebrow="Artlysoft Private Limited"
+                        headlineLead="Building Digital Solutions."
+                        headlineAccent="Empowering Business Growth."
+                        body="Artlysoft Private Limited is a technology-driven company delivering innovative software development, AI solutions, cloud engineering and IT consulting services to help businesses transform and scale."
+                        primaryCta={{ label: "Explore Our Services", href: "/services/web" }}
+                        secondaryCta={{ label: "Talk to Our Experts", href: "/contact/enquiry" }}
+                        paused={heroCovered}
+                    />
+                </StickyStackSection>
 
-            <CapabilitiesSection />
+                <StickyStackSection className="is-sheet is-capabilities" showGrid>
+                    <CapabilitiesSection />
+                </StickyStackSection>
 
-            <section className="artly-services-section" aria-labelledby="our-services-heading">
-                <div className="artly-services-inner">
-                    <div className="artly-services-header" data-aos="fade-up">
-                        <span className="artly-services-eyebrow">What We Deliver</span>
-                        <h2 id="our-services-heading" className="artly-services-title">
-                            Our Services
-                        </h2>
-                        <p className="artly-services-subtitle">
-                            End-to-end digital engineering, cloud, and consulting services
-                            built to help your business innovate and scale.
-                        </p>
-                    </div>
+                <StickyStackSection className="is-sheet is-services" showGrid>
+                    <section className="artly-services-section" aria-labelledby="our-services-heading">
+                        <div className="artly-services-inner">
+                            <div className="artly-services-header" data-aos="fade-up">
+                                <span className="artly-services-eyebrow">What We Deliver</span>
+                                <h2 id="our-services-heading" className="artly-services-title">
+                                    Our Services
+                                </h2>
+                                <p className="artly-services-subtitle">
+                                    End-to-end digital engineering, cloud, and consulting services
+                                    built to help your business innovate and scale.
+                                </p>
+                            </div>
 
-                    <div data-aos="fade-up" data-aos-delay="100">
-                        <HoverEffect items={SERVICES} />
-                    </div>
-                </div>
-            </section>
+                            <div data-aos="fade-up" data-aos-delay="100">
+                                <HoverEffect items={SERVICES} />
+                            </div>
+                        </div>
+                    </section>
+                </StickyStackSection>
+            </article>
 
             <section
                 className="artly-parallax-section"

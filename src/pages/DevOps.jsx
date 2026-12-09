@@ -409,6 +409,24 @@ export default function DevOps() {
                 backgroundImage: officeImage2,
                 metrics: DEVOPS_BENCHMARKS,
             }}
+            ctaSection={{
+                headingId: "devops-cta-heading",
+                title: "Integrate with your delivery toolchain",
+                subtitle:
+                    "Connect source control, CI/CD runners, GitOps controllers, secrets vaults, and telemetry into one automated loop.",
+                ctaLabel: "Get Started",
+                ctaHref: "/contact/enquiry",
+                outerTools: [
+                    { id: "github", name: "GitHub Actions" },
+                    { id: "argocd", name: "ArgoCD" },
+                    { id: "gitlab", name: "GitLab CI" },
+                ],
+                innerTools: [
+                    { id: "docker", name: "Docker" },
+                    { id: "kubernetes", name: "Kubernetes" },
+                    { id: "terraform", name: "Terraform" },
+                ],
+            }}
         />
     );
 }

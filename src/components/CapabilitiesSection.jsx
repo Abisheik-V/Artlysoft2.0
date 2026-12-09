@@ -1,60 +1,69 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import artlysoftLogo from "../assets/images/logo/artlysoft-logo.png";
+import { LazyMotion, domAnimation, m, useInView } from "motion/react";
+import {
+  ArrowRight,
+  Cloud,
+  Code2,
+  Compass,
+  Cpu,
+  ShieldCheck,
+  Workflow,
+} from "lucide-react";
 
 const CAPABILITIES = [
   {
-    icon: "bi-code-slash",
-    secondaryIcon: "bi-stars",
+    number: "01",
+    Icon: Code2,
     title: "PRODUCT ENGINEERING",
     description:
       "Full-stack development with modern frameworks, scalable architectures, and best practices for web and mobile applications.",
-    position: "left",
+    gradient: "linear-gradient(135deg, #dbeafe 0%, #eff6ff 55%, #e0f2fe 100%)",
     href: "/services/web",
   },
   {
-    icon: "bi-cpu",
-    secondaryIcon: "bi-check-circle-fill",
+    number: "02",
+    Icon: Cpu,
     title: "DATA & AI",
     description:
       "Advanced analytics, machine learning, and AI-powered solutions to unlock insights from your data.",
-    position: "left",
+    gradient: "linear-gradient(135deg, #e0e7ff 0%, #eef2ff 55%, #f5f3ff 100%)",
     href: "/services/ai",
   },
   {
-    icon: "bi-gear-wide-connected",
-    secondaryIcon: "bi-lightning-fill",
+    number: "03",
+    Icon: Workflow,
     title: "INTELLIGENT AUTOMATION",
     description:
       "RPA, process mining, and AI-driven automation to streamline operations and boost efficiency.",
-    position: "left",
+    gradient: "linear-gradient(135deg, #cffafe 0%, #ecfeff 55%, #e0f2fe 100%)",
     href: "/solutions/automations",
   },
   {
-    icon: "bi-cloud-check",
-    secondaryIcon: "bi-stars",
+    number: "04",
+    Icon: Cloud,
     title: "CLOUD SERVICES",
     description:
       "Multi-cloud expertise across AWS, Azure, and GCP for scalable, secure, and cost-effective solutions.",
-    position: "right",
+    gradient: "linear-gradient(135deg, #d1fae5 0%, #ecfdf5 55%, #e0f2fe 100%)",
     href: "/services/cloud",
   },
   {
-    icon: "bi-shield-check",
-    secondaryIcon: "bi-check-circle-fill",
+    number: "05",
+    Icon: ShieldCheck,
     title: "CYBERSECURITY",
     description:
       "Comprehensive security solutions to protect your digital assets and ensure compliance.",
-    position: "right",
+    gradient: "linear-gradient(135deg, #fef3c7 0%, #fffbeb 55%, #e0f2fe 100%)",
     href: "/services/devops",
   },
   {
-    icon: "bi-diagram-3",
-    secondaryIcon: "bi-lightning-fill",
+    number: "06",
+    Icon: Compass,
     title: "DIGITAL TRANSFORMATION",
     description:
       "End-to-end digital transformation strategies to modernize your business processes.",
-    position: "right",
+    gradient: "linear-gradient(135deg, #dbeafe 0%, #f1f5f9 55%, #e0e7ff 100%)",
     href: "/services/it-consulting",
   },
 ];
@@ -66,26 +75,196 @@ const STATS = [
   { icon: "bi-graph-up-arrow", value: 50, label: "Export Team Members", suffix: "+" },
 ];
 
-function CapabilityItem({ icon, secondaryIcon, title, description, href }) {
+const CARD_VARIANTS = {
+  hidden: { opacity: 0, y: 40 },
+  visible: (index) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.45,
+      delay: index * 0.08,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  }),
+};
+
+function ServiceCard({ service, index }) {
+  const Icon = service.Icon;
+
   return (
-    <Link to={href} className="artly-cap-item">
-      <div className="artly-cap-item-head">
-        <div className="artly-cap-icon-box">
-          <i className={`bi ${icon}`} aria-hidden="true" />
-          <span className="artly-cap-badge" aria-hidden="true">
-            <i className={`bi ${secondaryIcon}`} />
+    <m.div
+      custom={index}
+      variants={CARD_VARIANTS}
+      className="artly-scard-wrap"
+    >
+      <Link
+        to={service.href}
+        className="artly-scard"
+        style={{ backgroundImage: service.gradient }}
+      >
+        <div className="artly-scard-top">
+          <span className="artly-scard-num">( {service.number} )</span>
+          <Icon className="artly-scard-icon" strokeWidth={1.6} aria-hidden="true" />
+        </div>
+
+        <div className="artly-scard-bottom">
+          <h3 className="artly-scard-title">{service.title}</h3>
+          <p className="artly-scard-desc">{service.description}</p>
+          <span className="artly-scard-link">
+            <span>Explore capability</span>
+            <ArrowRight size={15} aria-hidden="true" />
           </span>
         </div>
-        <h3 className="artly-cap-item-title">{title}</h3>
-      </div>
 
-      <p className="artly-cap-item-desc">{description}</p>
+        <div className="artly-scard-overlay" aria-hidden="true" />
+      </Link>
+    </m.div>
+  );
+}
 
-      <div className="artly-cap-learn-more">
-        <span>Learn more</span>
-        <i className="bi bi-arrow-right" aria-hidden="true" />
+function ServiceCarousel({ services, children }) {
+  const runwayRef = useRef(null);
+  const stickyRef = useRef(null);
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const metricsRef = useRef({
+    maxShift: 0,
+    maxScroll: 0,
+    stickyTop: 88,
+    offsetWithinRunway: 0,
+  });
+  const isInView = useInView(viewportRef, { once: true, amount: 0.2 });
+
+  useEffect(() => {
+    const runway = runwayRef.current;
+    const sticky = stickyRef.current;
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!runway || !sticky || !viewport || !track) return;
+
+    const stickyLayer = runway.closest(".artly-sticky-layer");
+    const capSection = runway.closest(".artly-cap-section");
+
+    const clearPinBottom = () => {
+      if (stickyLayer && stickyLayer.dataset.pinBottom) {
+        delete stickyLayer.dataset.pinBottom;
+        window.dispatchEvent(new Event("artly:sticky-recalc"));
+      }
+    };
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      runway.style.removeProperty("--artly-cap-runway-h");
+      track.style.transform = "translate3d(0, 0, 0)";
+      clearPinBottom();
+      return;
+    }
+
+    let rafId = 0;
+
+    const updateProgress = () => {
+      rafId = 0;
+      const { maxShift, maxScroll, stickyTop, offsetWithinRunway } =
+        metricsRef.current;
+      if (maxShift <= 0 || maxScroll <= 0) {
+        track.style.transform = "translate3d(0, 0, 0)";
+        return;
+      }
+
+      const rect = runway.getBoundingClientRect();
+      const traveled = Math.max(
+        0,
+        Math.min(maxScroll, stickyTop - offsetWithinRunway - rect.top)
+      );
+      const progress = traveled / maxScroll;
+
+      track.style.transform = `translate3d(${-progress * maxShift}px, 0, 0)`;
+    };
+
+    const measure = () => {
+      const isDesktop = window.innerWidth >= 992;
+      const activeSticky = isDesktop ? sticky : viewport;
+      const maxShift = Math.max(0, track.scrollWidth - viewport.clientWidth);
+      const stickyHeight = activeSticky.offsetHeight;
+      const offsetWithinRunway = isDesktop
+        ? 0
+        : Math.max(0, sticky.offsetHeight - viewport.offsetHeight);
+      const stickyTop =
+        parseFloat(window.getComputedStyle(activeSticky).top) || 88;
+      const runwayHeight = offsetWithinRunway + stickyHeight + maxShift;
+      runway.style.setProperty("--artly-cap-runway-h", `${runwayHeight}px`);
+
+      const capBottomPad = capSection
+        ? parseFloat(window.getComputedStyle(capSection).paddingBottom) || 0
+        : 0;
+      const desiredPinBottom = Math.round(stickyTop + stickyHeight + capBottomPad);
+      const pinBottom = Math.min(window.innerHeight, desiredPinBottom);
+
+      if (stickyLayer && stickyLayer.dataset.pinBottom !== String(pinBottom)) {
+        stickyLayer.dataset.pinBottom = String(pinBottom);
+        window.dispatchEvent(new Event("artly:sticky-recalc"));
+      }
+
+      const reachableTravel =
+        maxShift + stickyHeight - (pinBottom - capBottomPad - stickyTop);
+
+      metricsRef.current = {
+        maxShift,
+        maxScroll: maxShift > 0 ? Math.max(1, reachableTravel) : 0,
+        stickyTop,
+        offsetWithinRunway,
+      };
+      updateProgress();
+    };
+
+    const onScroll = () => {
+      if (rafId === 0) rafId = requestAnimationFrame(updateProgress);
+    };
+
+    measure();
+    const observer =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    observer?.observe(sticky);
+    observer?.observe(viewport);
+    observer?.observe(track);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measure);
+      clearPinBottom();
+    };
+  }, []);
+
+  return (
+    <LazyMotion features={domAnimation}>
+      <div ref={runwayRef} className="artly-cap-hscroll-runway">
+        <div ref={stickyRef} className="artly-cap-hscroll-sticky">
+          {children}
+          <div
+            ref={viewportRef}
+            className="artly-cap-hscroll-viewport"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Core capabilities"
+          >
+            <m.div
+              ref={trackRef}
+              initial="hidden"
+              animate={isInView ? "visible" : "hidden"}
+              className="artly-cap-hscroll-track"
+            >
+              {services.map((service, index) => (
+                <ServiceCard key={service.number} service={service} index={index} />
+              ))}
+            </m.div>
+          </div>
+        </div>
       </div>
-    </Link>
+    </LazyMotion>
   );
 }
 
@@ -150,9 +329,6 @@ function StatCounter({ icon, value, label, suffix }) {
 }
 
 export default function CapabilitiesSection() {
-  const leftCapabilities = CAPABILITIES.filter((c) => c.position === "left");
-  const rightCapabilities = CAPABILITIES.filter((c) => c.position === "right");
-
   return (
     <section
       id="capabilities-section"
@@ -179,87 +355,19 @@ export default function CapabilitiesSection() {
           </p>
         </div>
 
-        <div className="artly-cap-grid">
-          <div className="artly-cap-col" data-aos="fade-right">
-            {leftCapabilities.map((item) => (
-              <CapabilityItem
-                key={item.title}
-                icon={item.icon}
-                secondaryIcon={item.secondaryIcon}
-                title={item.title}
-                description={item.description}
-                href={item.href}
+        <ServiceCarousel services={CAPABILITIES}>
+          <div className="artly-stats-grid" data-aos="fade-up" data-aos-delay="80">
+            {STATS.map((stat) => (
+              <StatCounter
+                key={stat.label}
+                icon={stat.icon}
+                value={stat.value}
+                label={stat.label}
+                suffix={stat.suffix}
               />
             ))}
           </div>
-
-          <div
-            className="artly-cap-center"
-            data-aos="zoom-in"
-            data-aos-delay="100"
-          >
-            <div className="artly-cap-media-wrap">
-              <div className="artly-cap-media-frame artly-cap-logo-frame">
-                <img
-                  src={artlysoftLogo}
-                  alt="Artlysoft logo"
-                  loading="lazy"
-                  decoding="async"
-                  className="artly-cap-logo-img"
-                />
-              </div>
-              <div className="artly-cap-media-outline" aria-hidden="true" />
-              <div
-                className="artly-cap-orb artly-cap-orb-top"
-                aria-hidden="true"
-              />
-              <div
-                className="artly-cap-orb artly-cap-orb-bottom"
-                aria-hidden="true"
-              />
-            </div>
-          </div>
-
-          <div className="artly-cap-col" data-aos="fade-left">
-            {rightCapabilities.map((item) => (
-              <CapabilityItem
-                key={item.title}
-                icon={item.icon}
-                secondaryIcon={item.secondaryIcon}
-                title={item.title}
-                description={item.description}
-                href={item.href}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="artly-stats-grid" data-aos="fade-up" data-aos-delay="80">
-          {STATS.map((stat) => (
-            <StatCounter
-              key={stat.label}
-              icon={stat.icon}
-              value={stat.value}
-              label={stat.label}
-              suffix={stat.suffix}
-            />
-          ))}
-        </div>
-
-        <div className="artly-cap-cta" data-aos="fade-up" data-aos-delay="120">
-          <div className="artly-cap-cta-text">
-            <h3 className="artly-cap-cta-title">
-              Ready to accelerate your digital transformation?
-            </h3>
-            <p className="artly-cap-cta-desc">
-              Let&apos;s engineer scalable, future-ready solutions together.
-            </p>
-          </div>
-          <Link to="/contact/enquiry" className="artly-cap-cta-btn">
-            <span>Get Started</span>
-            <i className="bi bi-arrow-right" aria-hidden="true" />
-          </Link>
-        </div>
+        </ServiceCarousel>
       </div>
     </section>
   );

@@ -436,6 +436,24 @@ export default function Cloud() {
                 backgroundImage: officeImage2,
                 metrics: CLOUD_BENCHMARKS,
             }}
+            ctaSection={{
+                headingId: "cloud-cta-heading",
+                title: "Integrate across your cloud platforms",
+                subtitle:
+                    "Connect multi-region clouds, Kubernetes clusters, Infrastructure as Code, and edge security into one resilient foundation.",
+                ctaLabel: "Get Started",
+                ctaHref: "/contact/enquiry",
+                outerTools: [
+                    { id: "aws", name: "AWS" },
+                    { id: "gcp", name: "Google Cloud" },
+                    { id: "azure", name: "Microsoft Azure" },
+                ],
+                innerTools: [
+                    { id: "kubernetes", name: "Kubernetes" },
+                    { id: "terraform", name: "Terraform" },
+                    { id: "cloudflare", name: "Cloudflare" },
+                ],
+            }}
         />
     );
 }

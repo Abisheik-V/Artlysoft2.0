@@ -458,6 +458,24 @@ export default function Mobile() {
                 backgroundImage: officeImage2,
                 metrics: MOBILE_BENCHMARKS,
             }}
+            ctaSection={{
+                headingId: "mobile-cta-heading",
+                title: "Integrate with your mobile ecosystem",
+                subtitle:
+                    "Connect native iOS and Android SDKs, cross-platform UI engines, push services, and cloud backends into one app.",
+                ctaLabel: "Get Started",
+                ctaHref: "/contact/enquiry",
+                outerTools: [
+                    { id: "flutter", name: "Flutter" },
+                    { id: "react-native", name: "React Native" },
+                    { id: "swift", name: "Swift" },
+                ],
+                innerTools: [
+                    { id: "kotlin", name: "Kotlin" },
+                    { id: "firebase", name: "Firebase" },
+                    { id: "graphql", name: "GraphQL" },
+                ],
+            }}
         />
     );
 }

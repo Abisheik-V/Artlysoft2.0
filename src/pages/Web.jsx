@@ -368,6 +368,24 @@ export default function Web() {
                 backgroundImage: officeImage2,
                 metrics: QUALITY_BENCHMARKS,
             }}
+            ctaSection={{
+                headingId: "web-cta-heading",
+                title: "Integrate with your favorite web tools",
+                subtitle:
+                    "Connect modern frontend frameworks, typed APIs, databases, and cloud infrastructure into one cohesive web product.",
+                ctaLabel: "Get Started",
+                ctaHref: "/contact/enquiry",
+                outerTools: [
+                    { id: "react", name: "React" },
+                    { id: "nextjs", name: "Next.js" },
+                    { id: "typescript", name: "TypeScript" },
+                ],
+                innerTools: [
+                    { id: "nodejs", name: "Node.js" },
+                    { id: "vite", name: "Vite" },
+                    { id: "postgres", name: "PostgreSQL" },
+                ],
+            }}
         />
     );
 }

@@ -52,6 +52,7 @@ export default function OrbitHero({
     primaryCta = { label: "Explore Our Services", href: "/services/web" },
     secondaryCta = { label: "Talk to Our Experts", href: "/contact/enquiry" },
     assetBaseUrl = DEFAULT_ASSET_BASE_URL,
+    paused = false,
 }) {
     const assetBase = `${assetBaseUrl.replace(/\/$/, "")}/`;
     const motionRef = useRef(createMotion());
@@ -232,7 +233,7 @@ export default function OrbitHero({
                                         <OrbitScene
                                             assetBase={assetBase}
                                             motionRef={motionRef}
-                                            active={visible && tabVisible && preloaderDone}
+                                            active={visible && tabVisible && preloaderDone && !paused}
                                             auto={true}
                                             reduced={reduced}
                                             onReady={setReady}

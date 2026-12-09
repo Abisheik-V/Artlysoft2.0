@@ -425,6 +425,24 @@ export default function ITConsulting() {
                 backgroundImage: officeImage2,
                 metrics: CONSULTING_BENCHMARKS,
             }}
+            ctaSection={{
+                headingId: "consulting-cta-heading",
+                title: "Integrate across your enterprise stack",
+                subtitle:
+                    "Connect ERP, CRM, cloud platforms, identity systems, and data warehouses into one cohesive IT architecture.",
+                ctaLabel: "Get Started",
+                ctaHref: "/contact/enquiry",
+                outerTools: [
+                    { id: "aws", name: "AWS" },
+                    { id: "salesforce", name: "Salesforce" },
+                    { id: "azure", name: "Microsoft Azure" },
+                ],
+                innerTools: [
+                    { id: "snowflake", name: "Snowflake" },
+                    { id: "sap", name: "SAP" },
+                    { id: "okta", name: "Okta" },
+                ],
+            }}
         />
     );
 }
