@@ -1,14 +1,31 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
 import { defineConfig } from 'vite'
+
+function githubPagesSpaFallback() {
+  return {
+    name: 'github-pages-spa-fallback',
+    closeBundle() {
+      const distDir = path.resolve(process.cwd(), 'dist')
+      const indexFile = path.join(distDir, 'index.html')
+      const fallbackFile = path.join(distDir, '404.html')
+      if (fs.existsSync(indexFile)) {
+        fs.copyFileSync(indexFile, fallbackFile)
+      }
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] }),
+    githubPagesSpaFallback(),
   ],
-  base:"/Artlysoft2.0/",
+  base: '/Artlysoft2.0/',
   build: {
     rolldownOptions: {
       output: {
