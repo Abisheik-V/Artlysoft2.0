@@ -1522,10 +1522,33 @@ function TiltedLayer({ rotateX, rotateY, children }) {
     );
 }
 
+const MOBILE_STAGE_VARIANTS = {
+    hidden: {
+        opacity: 0,
+        y: 18,
+        scale: 0.96,
+        transition: {
+            duration: 0.22,
+            ease: EASE,
+        },
+    },
+    visible: (index) => ({
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        transition: {
+            duration: 0.42,
+            delay: index * 0.16,
+            ease: EASE,
+        },
+    }),
+};
+
 function CoreVisual({ stages, visualLabel, inspectLabel }) {
     const [open, setOpen] = useState(false);
-    const [hovered, setHovered] = useState(null);
+    const [revealed, setRevealed] = useState(false);
     const pointerType = useRef("mouse");
+    const [hovered, setHovered] = useState(null);
     const visualRef = useRef(null);
     const reduce = useReducedMotion() ?? false;
     const onScreen = useInView(visualRef, { initial: true, margin: "40px" });
@@ -1556,8 +1579,55 @@ function CoreVisual({ stages, visualLabel, inspectLabel }) {
     const beadsPaused = open || !onScreen || !pageVisible;
 
     useEffect(() => {
-        target.set(open ? 1 : 0);
-    }, [open, target]);
+        const updateTarget = () => {
+            const isMobile = window.innerWidth < 768;
+            if (!isMobile || reduce) {
+                target.set(open ? 1 : 0);
+                return;
+            }
+            if (open) {
+                target.set(1);
+                return;
+            }
+            const scrollY = window.scrollY || window.pageYOffset || 0;
+            const scrollExplode = clamp01((scrollY - 16) / 240);
+            target.set(scrollExplode);
+        };
+
+        let rafId = 0;
+        const onScrollOrResize = () => {
+            if (rafId === 0) {
+                rafId = requestAnimationFrame(() => {
+                    rafId = 0;
+                    updateTarget();
+                });
+            }
+        };
+
+        updateTarget();
+        window.addEventListener("scroll", onScrollOrResize, { passive: true });
+        window.addEventListener("resize", onScrollOrResize, { passive: true });
+
+        return () => {
+            cancelAnimationFrame(rafId);
+            window.removeEventListener("scroll", onScrollOrResize);
+            window.removeEventListener("resize", onScrollOrResize);
+        };
+    }, [open, reduce, target]);
+
+    useEffect(() => {
+        if (reduce) return undefined;
+        return progress.on("change", (latest) => {
+            if (window.innerWidth >= 768) return;
+            if (latest >= 0.35) {
+                setRevealed(true);
+            } else if (latest < 0.08) {
+                setRevealed(false);
+            }
+        });
+    }, [progress, reduce]);
+
+    const mobileStackVisible = revealed || reduce;
 
     return (
         <LazyMotion features={domAnimation}>
@@ -1677,7 +1747,7 @@ function CoreVisual({ stages, visualLabel, inspectLabel }) {
                     <m.p aria-hidden="true" style={{ opacity: hintOpacity }} className="artly-whero-hint">
                         <MousePointer2 className="artly-whero-hint-icon" strokeWidth={1.8} />
                         <span className="artly-whero-hint-hover">Hover to explore stack layers</span>
-                        <span className="artly-whero-hint-tap">Tap to explore stack layers</span>
+                        <span className="artly-whero-hint-tap">Scroll or tap to explore stack layers</span>
                     </m.p>
 
                     <button
@@ -1701,16 +1771,22 @@ function CoreVisual({ stages, visualLabel, inspectLabel }) {
                 </div>
 
                 <m.ul
-                    initial={reduce ? false : { opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
+                    initial={false}
+                    animate={mobileStackVisible ? "visible" : "hidden"}
+                    style={{ pointerEvents: mobileStackVisible ? "auto" : "none" }}
                     aria-label={visualLabel}
+                    aria-hidden={!mobileStackVisible}
                     className="artly-whero-mobile-list"
                 >
                     {stages.map((stage, i) => (
-                        <li key={stage.title} className="artly-whero-stage-card is-mobile">
+                        <m.li
+                            key={stage.title}
+                            variants={MOBILE_STAGE_VARIANTS}
+                            custom={i}
+                            className="artly-whero-stage-card is-mobile"
+                        >
                             <StageCardBody stage={stage} index={i} />
-                        </li>
+                        </m.li>
                     ))}
                 </m.ul>
             </>
