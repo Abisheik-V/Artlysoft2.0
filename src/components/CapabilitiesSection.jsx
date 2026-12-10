@@ -96,6 +96,7 @@ function ServiceCard({ service, index }) {
       custom={index}
       variants={CARD_VARIANTS}
       className="artly-scard-wrap"
+      style={{ "--artly-card-index": index }}
     >
       <Link
         to={service.href}
@@ -133,7 +134,7 @@ function ServiceCarousel({ services, children }) {
     stickyTop: 88,
     offsetWithinRunway: 0,
   });
-  const isInView = useInView(viewportRef, { once: true, amount: 0.2 });
+  const isInView = useInView(viewportRef, { once: true, amount: 0.05 });
 
   useEffect(() => {
     const runway = runwayRef.current;
@@ -167,7 +168,7 @@ function ServiceCarousel({ services, children }) {
       const { maxShift, maxScroll, stickyTop, offsetWithinRunway } =
         metricsRef.current;
       if (maxShift <= 0 || maxScroll <= 0) {
-        track.style.transform = "translate3d(0, 0, 0)";
+        track.style.transform = window.innerWidth < 768 ? "" : "translate3d(0, 0, 0)";
         return;
       }
 
@@ -182,6 +183,42 @@ function ServiceCarousel({ services, children }) {
     };
 
     const measure = () => {
+      const isMobile = window.innerWidth < 768;
+      if (isMobile) {
+        runway.style.removeProperty("--artly-cap-runway-h");
+        track.style.transform = "";
+        metricsRef.current = {
+          maxShift: 0,
+          maxScroll: 0,
+          stickyTop: 88,
+          offsetWithinRunway: 0,
+        };
+
+        const lastCard = track.lastElementChild;
+        if (lastCard && stickyLayer) {
+          const lastCardTop =
+            parseFloat(window.getComputedStyle(lastCard).top) || 144;
+          const trackBottomPad =
+            parseFloat(window.getComputedStyle(track).paddingBottom) || 0;
+          const capBottomPad = capSection
+            ? parseFloat(window.getComputedStyle(capSection).paddingBottom) || 0
+            : 0;
+          const pinBottom = Math.min(
+            window.innerHeight,
+            Math.round(
+              lastCardTop + lastCard.offsetHeight + trackBottomPad + capBottomPad
+            )
+          );
+          if (stickyLayer.dataset.pinBottom !== String(pinBottom)) {
+            stickyLayer.dataset.pinBottom = String(pinBottom);
+            window.dispatchEvent(new Event("artly:sticky-recalc"));
+          }
+        } else {
+          clearPinBottom();
+        }
+        return;
+      }
+
       const isDesktop = window.innerWidth >= 992;
       const activeSticky = isDesktop ? sticky : viewport;
       const maxShift = Math.max(0, track.scrollWidth - viewport.clientWidth);

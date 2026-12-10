@@ -1611,7 +1611,7 @@
 .artly-cap-section {
     position: relative;
     width: 100%;
-    padding: 3.5rem 1rem 0.75rem;
+    padding: 3.5rem 1rem 1rem;
     background: transparent;
     color: var(--artly-fg);
     overflow: clip;
@@ -1707,22 +1707,201 @@
     position: relative;
     width: 100%;
     margin-top: 0;
-    height: var(--artly-cap-runway-h, auto);
+    height: auto;
 }
 
 .artly-cap-hscroll-sticky {
     position: static;
     display: block;
-    height: 100%;
+    height: auto;
     padding: 0;
 }
 
 .artly-cap-hscroll-viewport {
-    position: sticky;
-    top: clamp(72px, 11vh, 96px);
+    position: static;
     width: 100%;
-    overflow-x: clip;
-    padding: 1.25rem 0 0.5rem;
+    overflow: visible;
+    margin-top: 1.25rem;
+    padding: 0;
+}
+
+.artly-cap-hscroll-track {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-bottom: 1rem;
+}
+
+.artly-scard-wrap {
+    position: sticky;
+    top: calc(74px + var(--artly-card-index, 0) * 14px);
+    z-index: calc(1 + var(--artly-card-index, 0));
+    flex: none;
+    width: 100%;
+    min-width: 0;
+}
+
+.artly-scard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.85rem;
+    height: clamp(260px, 40vh, 320px);
+    width: 100%;
+    padding: 1.35rem 1.25rem;
+    border-radius: 1.5rem;
+    border: 1px solid rgba(11, 77, 162, 0.14);
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--artly-fg);
+    text-align: left;
+    box-shadow: 0 -8px 24px -10px rgba(11, 77, 162, 0.12),
+        0 12px 30px -12px rgba(11, 77, 162, 0.16);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s ease,
+        border-color 0.28s ease;
+}
+
+.artly-scard:hover {
+    transform: translateY(-4px);
+    border-color: rgba(11, 77, 162, 0.35);
+    box-shadow: 0 22px 42px -14px rgba(11, 77, 162, 0.22);
+    color: var(--artly-fg);
+}
+
+.artly-scard-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 1rem;
+}
+
+.artly-scard-num {
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    color: rgba(9, 9, 11, 0.55);
+}
+
+.artly-scard-icon {
+    width: 36px;
+    height: 36px;
+    color: var(--artly-primary);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.artly-scard:hover .artly-scard-icon {
+    transform: scale(1.08);
+}
+
+.artly-scard-bottom {
+    position: relative;
+    z-index: 2;
+}
+
+.artly-scard-title {
+    margin: 0 0 0.55rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--artly-fg);
+}
+
+.artly-scard-desc {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: rgba(15, 23, 42, 0.76);
+}
+
+.artly-scard-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.85rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--artly-primary);
+    transition: transform 0.22s ease;
+}
+
+.artly-scard:hover .artly-scard-link {
+    transform: translateX(4px);
+}
+
+.artly-scard-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(255, 255, 255, 0.55), transparent 60%);
+}
+
+@media (min-width: 768px) {
+    .artly-cap-hscroll-runway {
+        height: var(--artly-cap-runway-h, auto);
+    }
+
+    .artly-cap-hscroll-sticky {
+        display: block;
+        height: 100%;
+    }
+
+    .artly-cap-hscroll-viewport {
+        position: sticky;
+        top: clamp(72px, 11vh, 96px);
+        overflow-x: clip;
+        margin-top: 0;
+        padding: 1.25rem 0 0.5rem;
+    }
+
+    .artly-cap-hscroll-track {
+        flex-direction: row;
+        gap: 1.25rem;
+        padding-bottom: 0;
+        will-change: transform;
+        transform: translate3d(0, 0, 0);
+    }
+
+    .artly-scard-wrap {
+        position: static;
+        top: auto;
+        z-index: auto;
+        flex: 0 0 calc((100% - 1.25rem) / 2);
+        width: auto;
+    }
+
+    .artly-scard {
+        gap: 0;
+        height: clamp(320px, 48vh, 450px);
+        min-height: 0;
+        padding: 1.75rem 2rem;
+    }
+
+    .artly-scard-top {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 1.75rem;
+    }
+
+    .artly-scard-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .artly-scard-title {
+        font-size: 1.125rem;
+    }
+
+    .artly-scard-link {
+        margin-top: 1rem;
+    }
 }
 
 @media (min-width: 992px) {
@@ -1742,141 +1921,10 @@
     }
 }
 
-.artly-cap-hscroll-track {
-    display: flex;
-    gap: 1rem;
-    will-change: transform;
-    transform: translate3d(0, 0, 0);
-}
-
-@media (min-width: 576px) {
-    .artly-cap-hscroll-track {
-        gap: 1.25rem;
-    }
-}
-
-.artly-scard-wrap {
-    flex: 0 0 84%;
-    min-width: 0;
-}
-
-@media (min-width: 768px) {
-    .artly-scard-wrap {
-        flex: 0 0 calc((100% - 1.25rem) / 2);
-    }
-}
-
 @media (min-width: 1024px) {
     .artly-scard-wrap {
         flex: 0 0 calc((100% - 2.5rem) / 3);
     }
-}
-
-.artly-scard {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: clamp(310px, 48vh, 450px);
-    width: 100%;
-    padding: 1.4rem 1.35rem;
-    border-radius: 1.5rem;
-    border: 1px solid rgba(11, 77, 162, 0.12);
-    overflow: hidden;
-    text-decoration: none;
-    color: var(--artly-fg);
-    text-align: left;
-    box-shadow: 0 12px 30px -12px rgba(11, 77, 162, 0.14);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.28s ease,
-        border-color 0.28s ease;
-}
-
-.artly-scard:hover {
-    transform: translateY(-4px);
-    border-color: rgba(11, 77, 162, 0.35);
-    box-shadow: 0 22px 42px -14px rgba(11, 77, 162, 0.22);
-    color: var(--artly-fg);
-}
-
-.artly-scard-top {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.1rem;
-}
-
-@media (min-width: 768px) {
-    .artly-scard {
-        padding: 1.75rem 2rem;
-    }
-
-    .artly-scard-top {
-        gap: 1.75rem;
-    }
-}
-
-.artly-scard-num {
-    font-family: var(--mono);
-    font-size: 0.875rem;
-    color: rgba(9, 9, 11, 0.55);
-}
-
-.artly-scard-icon {
-    width: 48px;
-    height: 48px;
-    color: var(--artly-primary);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.artly-scard:hover .artly-scard-icon {
-    transform: scale(1.08);
-}
-
-.artly-scard-bottom {
-    position: relative;
-    z-index: 2;
-}
-
-.artly-scard-title {
-    margin: 0 0 0.55rem;
-    font-size: 1.125rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--artly-fg);
-}
-
-.artly-scard-desc {
-    margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.6;
-    color: rgba(15, 23, 42, 0.76);
-}
-
-.artly-scard-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-top: 1rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--artly-primary);
-    transition: transform 0.22s ease;
-}
-
-.artly-scard:hover .artly-scard-link {
-    transform: translateX(4px);
-}
-
-.artly-scard-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(to top, rgba(255, 255, 255, 0.55), transparent 60%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1888,6 +1936,15 @@
 
     .artly-cap-hscroll-viewport {
         position: static;
+    }
+
+    .artly-scard-wrap {
+        position: static;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 768px) {
+    .artly-cap-hscroll-viewport {
         overflow-x: auto;
         scroll-snap-type: x mandatory;
     }
